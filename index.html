@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AeroFlow // Premium Drag-and-Drop Kanban Board</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Link index.css stylesheet -->
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <!-- Background Glow Blobs -->
+    <div class="glow-bg">
+        <div class="blob blob-purple"></div>
+        <div class="blob blob-cyan"></div>
+        <div class="blob blob-pink"></div>
+    </div>
+
+    <!-- Application Root Wrapper -->
+    <div class="app-container">
+        
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-logo">
+                <div class="logo-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line><line x1="15" y1="3" x2="15" y2="21"></line><line x1="3" y1="9" x2="21" y2="9"></line><line x1="3" y1="15" x2="21" y2="15"></line></svg>
+                </div>
+                <h1>AeroFlow<span>Kanban</span></h1>
+            </div>
+
+            <!-- Controls section -->
+            <div class="header-controls">
+                <!-- Search bar -->
+                <div class="search-wrapper">
+                    <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <input type="text" id="search-input" placeholder="Search tasks..." autocomplete="off">
+                    <button id="clear-search" class="clear-btn" title="Clear Search">&times;</button>
+                </div>
+
+                <!-- Priority Filter -->
+                <div class="filter-wrapper">
+                    <select id="filter-priority" class="filter-select">
+                        <option value="all">All Priorities</option>
+                        <option value="high">High Priority</option>
+                        <option value="medium">Medium Priority</option>
+                        <option value="low">Low Priority</option>
+                    </select>
+                </div>
+
+                <!-- Tag Filter -->
+                <div class="filter-wrapper">
+                    <select id="filter-tag" class="filter-select">
+                        <option value="all">All Tags</option>
+                        <!-- Dynamic options will be populated here -->
+                    </select>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button id="btn-stats" class="btn btn-secondary" title="View Board Analytics">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                        <span>Dashboard</span>
+                    </button>
+                    <button id="btn-export-import" class="btn btn-secondary" title="Backup or Import data">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                        <span>Data Transfer</span>
+                    </button>
+                    <button id="btn-add-column" class="btn btn-primary" title="Add a new workflow column">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                        <span>New Column</span>
+                    </button>
+                    <button id="btn-reset-board" class="btn btn-danger-icon" title="Reset board to default state">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Board Layout Area -->
+        <main class="board-workspace">
+            <div id="board-columns" class="board-columns-container">
+                <!-- Columns dynamically generated by app.js -->
+            </div>
+        </main>
+    </div>
+
+    <!-- MODALS SECTION -->
+
+    <!-- Card Editor Modal -->
+    <div id="modal-card-details" class="modal-overlay">
+        <div class="modal-container glass-modal card-modal">
+            <button class="modal-close-btn">&times;</button>
+            <div class="modal-header-section">
+                <span class="modal-subtitle">TASK DETAILS</span>
+                <input type="text" id="modal-card-title" class="input-title-edit" placeholder="Task Title">
+            </div>
+            
+            <div class="modal-body-layout">
+                <!-- Left panel: Core Inputs -->
+                <div class="modal-main-column">
+                    <!-- Description -->
+                    <div class="form-group">
+                        <label for="modal-card-desc">Description</label>
+                        <textarea id="modal-card-desc" rows="4" placeholder="Add a detailed description for this task..."></textarea>
+                    </div>
+
+                    <!-- Subtasks/Checklist -->
+                    <div class="form-group checklist-group">
+                        <div class="checklist-header">
+                            <label>Checklist</label>
+                            <span id="checklist-progress-text">0% completed</span>
+                        </div>
+                        <div class="checklist-progress-bar-container">
+                            <div id="checklist-progress-bar" class="checklist-progress-bar"></div>
+                        </div>
+                        <div id="modal-checklist-items" class="checklist-items-list">
+                            <!-- Checklist items populated dynamically -->
+                        </div>
+                        <div class="add-checklist-item-row">
+                            <input type="text" id="input-new-checklist" placeholder="Add an item..." autocomplete="off">
+                            <button id="btn-add-checklist-item" class="btn btn-secondary btn-sm">Add</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right panel: Settings & Controls -->
+                <div class="modal-sidebar-column">
+                    <!-- Destination Column -->
+                    <div class="form-group">
+                        <label for="modal-card-column">Status Column</label>
+                        <select id="modal-card-column" class="sidebar-select"></select>
+                    </div>
+
+                    <!-- Priority Select -->
+                    <div class="form-group">
+                        <label>Priority</label>
+                        <div class="priority-radio-group">
+                            <label class="priority-radio-label priority-low">
+                                <input type="radio" name="priority" value="low">
+                                <span class="priority-custom-indicator"></span> Low
+                            </label>
+                            <label class="priority-radio-label priority-medium">
+                                <input type="radio" name="priority" value="medium">
+                                <span class="priority-custom-indicator"></span> Med
+                            </label>
+                            <label class="priority-radio-label priority-high">
+                                <input type="radio" name="priority" value="high">
+                                <span class="priority-custom-indicator"></span> High
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Due Date -->
+                    <div class="form-group">
+                        <label for="modal-card-due">Due Date</label>
+                        <input type="date" id="modal-card-due" class="sidebar-input">
+                    </div>
+
+                    <!-- Tags -->
+                    <div class="form-group">
+                        <label>Tags</label>
+                        <div id="modal-tags-container" class="modal-tags-wrapper">
+                            <!-- Tags shown here -->
+                        </div>
+                        <div class="add-tag-row">
+                            <input type="text" id="input-new-tag" placeholder="New tag..." autocomplete="off">
+                            <button id="btn-add-tag" class="btn btn-secondary btn-sm">Add</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Buttons -->
+            <div class="modal-footer-actions">
+                <button id="btn-delete-card" class="btn btn-danger">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                    <span>Delete Task</span>
+                </button>
+                <div class="modal-footer-right">
+                    <button id="btn-save-card" class="btn btn-primary">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analytics Dashboard Modal -->
+    <div id="modal-analytics" class="modal-overlay">
+        <div class="modal-container glass-modal stats-modal">
+            <button class="modal-close-btn">&times;</button>
+            <div class="modal-header-section">
+                <span class="modal-subtitle">METRICS</span>
+                <h2>Board Dashboard</h2>
+            </div>
+            
+            <div class="stats-dashboard-grid">
+                <!-- Summary Metrics Cards -->
+                <div class="stat-card glass-panel">
+                    <div class="stat-icon icon-total">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                    </div>
+                    <div class="stat-data">
+                        <h3 id="stat-total-tasks">0</h3>
+                        <p>Total Tasks</p>
+                    </div>
+                </div>
+
+                <div class="stat-card glass-panel">
+                    <div class="stat-icon icon-completion">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                    </div>
+                    <div class="stat-data">
+                        <h3 id="stat-completion-rate">0%</h3>
+                        <p>Completion Rate</p>
+                    </div>
+                </div>
+
+                <div class="stat-card glass-panel">
+                    <div class="stat-icon icon-overdue">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                    </div>
+                    <div class="stat-data">
+                        <h3 id="stat-overdue-tasks" class="text-danger">0</h3>
+                        <p>Overdue Tasks</p>
+                    </div>
+                </div>
+
+                <!-- Columns Distribution (CSS Visual Chart) -->
+                <div class="stats-visual-panel glass-panel chart-column">
+                    <h3>Tasks per Column</h3>
+                    <div id="chart-columns-bars" class="bar-chart-container">
+                        <!-- Custom CSS Bars will render here dynamically -->
+                    </div>
+                </div>
+
+                <!-- Priority Breakdown -->
+                <div class="stats-visual-panel glass-panel chart-priority">
+                    <h3>Priority Distribution</h3>
+                    <div class="priority-breakdown-list" id="priority-breakdown-list">
+                        <!-- Custom progress displays -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Data Import/Export Modal -->
+    <div id="modal-data-transfer" class="modal-overlay">
+        <div class="modal-container glass-modal small-modal">
+            <button class="modal-close-btn">&times;</button>
+            <div class="modal-header-section">
+                <span class="modal-subtitle">BACKUP & SYNC</span>
+                <h2>Data Transfer</h2>
+            </div>
+            <p class="modal-intro-text">Copy your board configuration below to export it, or paste a previously exported JSON string to import your work.</p>
+            
+            <div class="form-group">
+                <label for="data-transfer-textarea">Configuration JSON</label>
+                <textarea id="data-transfer-textarea" rows="8" placeholder="Paste your board JSON configuration here..."></textarea>
+            </div>
+
+            <div class="data-transfer-actions">
+                <button id="btn-copy-config" class="btn btn-secondary">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <span>Copy to Clipboard</span>
+                </button>
+                <div class="right-actions">
+                    <button id="btn-import-config" class="btn btn-primary">Import Board</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dynamic confirmation dialog -->
+    <div id="modal-confirm" class="modal-overlay confirm-overlay">
+        <div class="modal-container glass-modal confirm-modal">
+            <h3 id="confirm-title">Are you sure?</h3>
+            <p id="confirm-message">This action cannot be undone.</p>
+            <div class="confirm-actions">
+                <button id="btn-confirm-cancel" class="btn btn-secondary">Cancel</button>
+                <button id="btn-confirm-action" class="btn btn-danger">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Load main script -->
+    <script src="app.js" defer></script>
+</body>
+</html>
